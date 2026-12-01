@@ -2,7 +2,7 @@
 <html lang="en">
 	<head>
 		<meta charset="utf-8" />
-		<title>HAProxy version 3.5-dev14-29 - Configuration Manual</title>
+		<title>HAProxy version 3.5-dev14-60 - Configuration Manual</title>
 		<link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet" />
 		<link href="https://raw.githubusercontent.com/thomaspark/bootswatch/v3.3.7/cerulean/bootstrap.min.css" rel="stylesheet" />
 		<link href="../css/page.css?0.4.2-15" rel="stylesheet" />
@@ -1198,6 +1198,17 @@
 					<td>
 							<div class="tab">
 							<a href="#10.3">Limitations</a>
+							</div>
+					<td>
+				</tr>
+				
+			
+				
+				<tr>
+					<td><small>10.4.</small></td>
+					<td>
+							<div class="tab">
+							<a href="#10.4">Path handling and security considerations</a>
 							</div>
 					<td>
 				</tr>
@@ -5081,7 +5092,7 @@
 					You can use <strong>left</strong> and <strong>right</strong> arrow keys to navigate between chapters.<br>
 				</p>
 				<p class="text-right">
-					<small>Converted with <a href="https://github.com/cbonte/haproxy-dconv">haproxy-dconv</a> v<b>0.4.2-15</b> on <b>2026/11/27</b></small>
+					<small>Converted with <a href="https://github.com/cbonte/haproxy-dconv">haproxy-dconv</a> v<b>0.4.2-15</b> on <b>2026/11/30</b></small>
 				</p>
 			</div>
 			<!-- /.sidebar -->
@@ -5092,7 +5103,7 @@
 						<div class="text-center">
                             <h1><a href="http://www.haproxy.org/" title="HAProxy"><img src="../img/HAProxyCommunityEdition_60px.png?0.4.2-15" /></a></h1>
 							<h2>Configuration Manual</h2>
-							<p><strong>version 3.5-dev14-29</strong></p>
+							<p><strong>version 3.5-dev14-60</strong></p>
 							<p>
 								2026/11/25<br>
 								
@@ -6275,6 +6286,17 @@ Note to documentation contributors :
 					<td>
 							<div class="tab">
 							<a href="#10.3">Limitations</a>
+							</div>
+					<td>
+				</tr>
+				
+			
+				
+				<tr>
+					<td><small>10.4.</small></td>
+					<td>
+							<div class="tab">
+							<a href="#10.4">Path handling and security considerations</a>
 							</div>
 					<td>
 				</tr>
@@ -25365,6 +25387,13 @@ such that PPv2 TLVs are actually sent out.
 </code></pre>
 </div><pre class="text">In this case, we fetch the TLV with the type 0x20 as a string and set as the value
 of a newly created TLV that also has the type 0x20.
+
+Note that &lt;fmt&gt; is a log-format string: by default, a value is emitted as text
+and stops at the first NULL byte. To forward a binary TLV value which may
+contain NULL bytes, enable the &quot;<a href="#bin">bin</a>&quot; option globally for the format:
+
+server srv1 192.168.1.1:80 send-proxy-v2 \
+    set-proxy-v2-tlv-fmt(0xE1) &quot;%{+bin}o%[fc_pp_tlv(0xE1)]&quot;
 </pre><a class="anchor" name="proxy-v2-options"></a><a class="anchor" name="5-proxy-v2-options"></a><a class="anchor" name="5.2-proxy-v2-options"></a><a class="anchor" name="proxy-v2-options (Bind and server options)"></a><a class="anchor" name="proxy-v2-options (Server and default-server options)"></a><div class="keyword"><b><a class="anchor" name="proxy-v2-options"></a><a href="#5.2-proxy-v2-options">proxy-v2-options</a></b> <span style="color: #080">&lt;option&gt;</span><span style="color: #008">[,<span style="color: #080">&lt;option&gt;</span>]</span>*</div><pre class="text">May be used in the following contexts: tcp, http
 
 The &quot;<a href="#proxy-v2-options">proxy-v2-options</a>&quot; parameter add options to send in PROXY protocol
@@ -34259,8 +34288,10 @@ Supported item flags are (may be enabled/disabled from item's arguments):
        (intended purpose is for the RFC5424 structured-data log formats)
   * bin: try to preserve binary data, this can be useful with sample
          expressions that output binary data in order to preserve the original
-         data. Be careful however, because it can obviously generate non-
-         printable chars, including NULL-byte, which most syslog endpoints
+         data. Except with &quot;cbor&quot;, strings are then emitted with their full
+         length, including the NULL bytes they may contain (e.g.
+         &quot;<a href="#fc_pp_tlv">fc_pp_tlv</a>&quot;). Be careful however, because it can obviously generate
+         non-printable chars, including NULL-byte, which most syslog endpoints
          don't expect. Thus it is mainly intended for use with set-var-fmt,
          rings and binary-capable log endpoints.
          This option can only be set globally (with %o), it will be ignored
@@ -35916,10 +35947,14 @@ details. ACLs defined for a FastCGI application are private. They cannot be
 used by any other application or by any proxy. In the same way, ACLs defined
 in any other section are not usable by a FastCGI application. However,
 Pre-defined ACLs are available.
-</pre><a class="anchor" name="docroot"></a><a class="anchor" name="10-docroot"></a><a class="anchor" name="10.1.1-docroot"></a><a class="anchor" name="docroot (FastCGI applications)"></a><a class="anchor" name="docroot (Fcgi-app section)"></a><div class="keyword"><b><a class="anchor" name="docroot"></a><a href="#10.1.1-docroot">docroot</a></b> <span style="color: #080">&lt;path&gt;</span>
-   Define the document root on the remote host. <span style="color: #080">&lt;path&gt;</span> will be used to build
-   the default value of FastCGI parameters SCRIPT_FILENAME and
-   PATH_TRANSLATED. It is a mandatory setting.</div><a class="anchor" name="index"></a><a class="anchor" name="10-index"></a><a class="anchor" name="10.1.1-index"></a><a class="anchor" name="index (FastCGI applications)"></a><a class="anchor" name="index (Fcgi-app section)"></a><div class="keyword"><b><a class="anchor" name="index"></a><a href="#10.1.1-index">index</a></b> <span style="color: #080">&lt;script-name&gt;</span></div><pre class="text">Define the script name that will be appended after an URI that ends with a
+</pre><a class="anchor" name="docroot"></a><a class="anchor" name="10-docroot"></a><a class="anchor" name="10.1.1-docroot"></a><a class="anchor" name="docroot (FastCGI applications)"></a><a class="anchor" name="docroot (Fcgi-app section)"></a><div class="keyword"><b><a class="anchor" name="docroot"></a><a href="#10.1.1-docroot">docroot</a></b> <span style="color: #080">&lt;path&gt;</span></div><pre class="text">Define the document root on the remote host. &lt;path&gt; will be used to build
+the default value of FastCGI parameters SCRIPT_FILENAME and
+PATH_TRANSLATED. It is a mandatory setting.
+
+Note that the request path is not checked against the document root when
+these parameters are built. See <a href="#10.4">section 10.4</a> about &quot;Path handling and
+security considerations&quot; for details.
+</pre><a class="anchor" name="index"></a><a class="anchor" name="10-index"></a><a class="anchor" name="10.1.1-index"></a><a class="anchor" name="index (FastCGI applications)"></a><a class="anchor" name="index (Fcgi-app section)"></a><div class="keyword"><b><a class="anchor" name="index"></a><a href="#10.1.1-index">index</a></b> <span style="color: #080">&lt;script-name&gt;</span></div><pre class="text">Define the script name that will be appended after an URI that ends with a
 slash (&quot;/&quot;) to set the default value of the FastCGI parameter SCRIPT_NAME. It
 is an optional setting.
 </pre><div class="separator">
@@ -35958,6 +35993,10 @@ to such limitation is because otherwise the matching always fails (due to a
 limitation one the way regular expression are executed in HAProxy). So if one
 of these two characters is found in the URL-decoded path, an error is
 returned to the client. The principle of least astonishment is applied here.
+
+See <a href="#10.4">section 10.4</a> about &quot;Path handling and security considerations&quot; for
+details about the way the URL-decoded path is used to fill the FastCGI
+parameters.
 </pre><div class="separator">
 <span class="label label-success">Example :</span>
 <pre class="prettyprint">
@@ -36099,12 +36138,16 @@ applications. All these variables may be overwritten, with caution though.
   |                   | following the part that identifies the script       |
   |                   | itself. To be set, the directive &quot;<a href="#path-info">path-info</a>&quot; must   |
   |                   | be defined.                                         |
+  |                   | See <a href="#10.4">section 10.4</a> about &quot;Path handling and security  |
+  |                   | considerations&quot;.                                    |
   |                   |                                                     |
   +-------------------+-----------------------------------------------------+
   | PATH_TRANSLATED   | If PATH_INFO is set, it is its translated version.  |
   |                   | It is the concatenation of DOCUMENT_ROOT and        |
   |                   | PATH_INFO. If PATH_INFO is not set, this parameters |
   |                   | is not set too.                                     |
+  |                   | See <a href="#10.4">section 10.4</a> about &quot;Path handling and security  |
+  |                   | considerations&quot;.                                    |
   |                   |                                                     |
   +-------------------+-----------------------------------------------------+
   | QUERY_STRING      | Contains the request's query string. It may not be  |
@@ -36128,6 +36171,8 @@ applications. All these variables may be overwritten, with caution though.
   +-------------------+-----------------------------------------------------+
   | SCRIPT_FILENAME   | Contains the absolute pathname of the script. it is |
   |                   | the concatenation of DOCUMENT_ROOT and SCRIPT_NAME. |
+  |                   | See <a href="#10.4">section 10.4</a> about &quot;Path handling and security  |
+  |                   | considerations&quot;.                                    |
   |                   |                                                     |
   +-------------------+-----------------------------------------------------+
   | SCRIPT_NAME       | Contains the name of the script. If the directive   |
@@ -36186,6 +36231,55 @@ FCGI_PARAM. Encoding of this record must be done in one pass, otherwise a
 processing error is returned. It means the record FCGI_PARAM, once encoded,
 must not exceeds the size of a buffer. However, there is no reserve to respect
 here.
+</pre></div>
+<a class="anchor" id="10.4" name="10.4"></a>
+<h2 id="chapter-10.4" data-target="10.4"><small><a class="small" href="#10.4">10.4.</a></small> Path handling and security considerations</h2>
+<div><pre class="text">To fill the FastCGI parameters SCRIPT_NAME, SCRIPT_FILENAME, PATH_INFO and
+PATH_TRANSLATED, HAProxy URL-decodes the request path and concatenates the
+document root with the result, without performing any other transformation
+on it. In particular, the decoded path is not normalized: the &quot;.&quot; and &quot;..&quot;
+segments are not resolved, repeated slashes are not merged, and no check is
+done to make sure the resulting script name stays inside the document root.
+A request for &quot;/../../etc/passwd&quot; is thus passed to the application with a
+SCRIPT_FILENAME pointing outside the document root.
+
+This is intentional and it is the same principle as the one applied by HAProxy
+for the whole request processing: it does not normalize request paths by
+default (see <a href="#7.5">section 7.5</a> about &quot;Secure filtering of HTTP requests&quot;). Only the
+component that will interpret the request, here the FastCGI application,
+reliably knows how to normalize its paths depending on its environment, and it
+is the only place where this can be done without breaking legitimate
+requests. HAProxy is not aware of the file system layout, the mount points or
+the symlinks on the remote host, so it cannot safely know if a path is finally
+inside or outside the document root. For instance, what appears to be an escape
+from the document root may well be a symlink back into it, and a blindly
+normalized path may point to a different resource than the one the application
+would have resolved.
+
+Consequently, executing a script must never be decided based on the script
+name alone. A FastCGI application is responsible for checking that the script
+it is asked to execute is permitted, exactly like a web server is responsible
+for this when it executes scripts itself. Most FastCGI applications already
+do it properly, by refusing to serve a path that escapes the document root.
+HAProxy is not a web server and must not be considered as a guard against
+misconfigured applications.
+
+When HAProxy must restrict the requests sent to an application, it must be
+done explicitly, with &quot;<a href="#http-request">http-request</a>&quot; rules performing positive matches with
+a default deny, as explained in <a href="#7.5">section 7.5</a>. For instance, the &quot;<a href="#path-info">path-info</a>&quot;
+regular expression can help to restrict the script name to a well-known
+extension, and a rule such as the following will refuse any request whose
+path does not contain a script name ending with &quot;.php&quot;:
+
+    http-request deny unless { path_reg ^/.+\.php(/.*)?$ }
+
+If the requests must be normalized or filtered on their decoded form, the
+same precautions as for any other rewriting apply: only the administrator
+can decide, depending on the application behind, what is safe to rewrite or
+to reject, and what is not. For this purpose, the &quot;<a href="#normalize-uri">normalize-uri</a>&quot; directives
+and the &quot;<a href="#url_dec">url_dec</a>&quot; converter may be used with care. But it remains the
+application's responsibility to guarantee its own security, and the HAProxy
+rules are only a complement, never a replacement.
 </pre></div>
 <a class="anchor" id="11" name="11"></a>
 <div class="page-header"><h1 id="chapter-11" data-target="11"><small><a class="small" href="#11">11.</a></small> Stick-tables and Peers</h1>
@@ -38211,7 +38305,7 @@ Supported http-hardening checks and descriptions:
 						<br>
 						<hr>
 						<div class="text-right">
-							HAProxy 3.5-dev14-29 &ndash; Configuration Manual<br>
+							HAProxy 3.5-dev14-60 &ndash; Configuration Manual<br>
 							<small>, 2026/11/25</small>
 						</div>
 					</div>
