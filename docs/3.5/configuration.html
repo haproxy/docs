@@ -2,7 +2,7 @@
 <html lang="en">
 	<head>
 		<meta charset="utf-8" />
-		<title>HAProxy version 3.5.0 - Configuration Manual</title>
+		<title>HAProxy version 3.5.0-36 - Configuration Manual</title>
 		<link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet" />
 		<link href="https://raw.githubusercontent.com/thomaspark/bootswatch/v3.3.7/cerulean/bootstrap.min.css" rel="stylesheet" />
 		<link href="../css/page.css?0.4.2-15" rel="stylesheet" />
@@ -5098,7 +5098,7 @@
 					You can use <strong>left</strong> and <strong>right</strong> arrow keys to navigate between chapters.<br>
 				</p>
 				<p class="text-right">
-					<small>Converted with <a href="https://github.com/cbonte/haproxy-dconv">haproxy-dconv</a> v<b>0.4.2-15</b> on <b>2026/12/02</b></small>
+					<small>Converted with <a href="https://github.com/cbonte/haproxy-dconv">haproxy-dconv</a> v<b>0.4.2-15</b> on <b>2026/12/04</b></small>
 				</p>
 			</div>
 			<!-- /.sidebar -->
@@ -5109,7 +5109,7 @@
 						<div class="text-center">
                             <h1><a href="http://www.haproxy.org/" title="HAProxy"><img src="../img/HAProxyCommunityEdition_60px.png?0.4.2-15" /></a></h1>
 							<h2>Configuration Manual</h2>
-							<p><strong>version 3.5.0</strong></p>
+							<p><strong>version 3.5.0-36</strong></p>
 							<p>
 								2026/12/02<br>
 								
@@ -10737,9 +10737,9 @@ probably be in the hundreds or thousands to be effective without affecting
 slightly bogus servers. It is also possible to only kill connections when the
 CPU usage crosses a certain level, by using &quot;<a href="#tune.glitches.kill.cpu-usage">tune.glitches.kill.cpu-usage</a>&quot;.
 Note that a graceful close is attempted at 75% of the configured threshold by
-advertising a GOAWAY for a future stream. This ensures that a slightly faulty
-connection will stop being used after some time without risking to interrupt
-ongoing transfers.
+switching the connection to close mode, so that it is closed at the end of
+the current transfer. This ensures that a slightly faulty connection will stop
+being used after some time without risking to interrupt ongoing transfers.
 </pre><div class="page-header"><b>See also:</b> tune.h1.fe.glitches-threshold, bc_glitches, and tune.glitches.kill.cpu-usage</div>
 <a class="anchor" name="tune.h1.fe.glitches-threshold"></a><a class="anchor" name="3-tune.h1.fe.glitches-threshold"></a><a class="anchor" name="3.2-tune.h1.fe.glitches-threshold"></a><a class="anchor" name="tune.h1.fe.glitches-threshold (Global section)"></a><a class="anchor" name="tune.h1.fe.glitches-threshold (Performance tuning)"></a><div class="keyword"><b><a class="anchor" name="tune.h1.fe.glitches-threshold"></a><a href="#3.2-tune.h1.fe.glitches-threshold">tune.h1.fe.glitches-threshold</a></b> <span style="color: #080">&lt;number&gt;</span></div><pre class="text">Sets the threshold for the number of glitches on a HTTP/1 frontend connection
 after which that connection will automatically be killed. This allows to
@@ -10752,10 +10752,11 @@ probably be in the hundreds or thousands to be effective without affecting
 slightly bogus clients. It is also possible to only kill connections when the
 CPU usage crosses a certain level, by using &quot;<a href="#tune.glitches.kill.cpu-usage">tune.glitches.kill.cpu-usage</a>&quot;.
 Note that a graceful close is attempted at 75% of the configured threshold by
-advertising a GOAWAY for a future stream. This ensures that a slightly non-
-compliant client will have the opportunity to create a new connection and
-continue to work unaffected without ever triggering the hard close thus
-risking to interrupt ongoing transfers.
+switching the connection to close mode, so that the current response carries
+a &quot;Connection: close&quot; header and the connection is closed after it. This
+ensures that a slightly non-compliant client will have the opportunity to
+create a new connection and continue to work unaffected without ever
+triggering the hard close thus risking to interrupt ongoing transfers.
 </pre><div class="page-header"><b>See also:</b> tune.h1.be.glitches-threshold, fc_glitches, and tune.glitches.kill.cpu-usage</div>
 <a class="anchor" name="tune.h1.zero-copy-fwd-recv"></a><a class="anchor" name="3-tune.h1.zero-copy-fwd-recv"></a><a class="anchor" name="3.2-tune.h1.zero-copy-fwd-recv"></a><a class="anchor" name="tune.h1.zero-copy-fwd-recv (Global section)"></a><a class="anchor" name="tune.h1.zero-copy-fwd-recv (Performance tuning)"></a><div class="keyword"><b><a class="anchor" name="tune.h1.zero-copy-fwd-recv"></a><a href="#3.2-tune.h1.zero-copy-fwd-recv">tune.h1.zero-copy-fwd-recv</a></b> <span style="color: #800">{ on | off }</span></div><pre class="text">Enables ('on') of disabled ('off') the zero-copy receives of data for the H1
 multiplexer. It is enabled by default.
@@ -38436,7 +38437,7 @@ Supported http-hardening checks and descriptions:
 						<br>
 						<hr>
 						<div class="text-right">
-							HAProxy 3.5.0 &ndash; Configuration Manual<br>
+							HAProxy 3.5.0-36 &ndash; Configuration Manual<br>
 							<small>, 2026/12/02</small>
 						</div>
 					</div>
