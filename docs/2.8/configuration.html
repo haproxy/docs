@@ -2,7 +2,7 @@
 <html lang="en">
 	<head>
 		<meta charset="utf-8" />
-		<title>HAProxy version 2.8.33 - Configuration Manual</title>
+		<title>HAProxy version 2.8.33-29 - Configuration Manual</title>
 		<link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet" />
 		<link href="https://raw.githubusercontent.com/thomaspark/bootswatch/v3.3.7/cerulean/bootstrap.min.css" rel="stylesheet" />
 		<link href="../css/page.css?0.4.2-15" rel="stylesheet" />
@@ -4298,7 +4298,7 @@
 					You can use <strong>left</strong> and <strong>right</strong> arrow keys to navigate between chapters.<br>
 				</p>
 				<p class="text-right">
-					<small>Converted with <a href="https://github.com/cbonte/haproxy-dconv">haproxy-dconv</a> v<b>0.4.2-15</b> on <b>2026/11/26</b></small>
+					<small>Converted with <a href="https://github.com/cbonte/haproxy-dconv">haproxy-dconv</a> v<b>0.4.2-15</b> on <b>2026/12/08</b></small>
 				</p>
 			</div>
 			<!-- /.sidebar -->
@@ -4309,7 +4309,7 @@
 						<div class="text-center">
                             <h1><a href="http://www.haproxy.org/" title="HAProxy"><img src="../img/HAProxyCommunityEdition_60px.png?0.4.2-15" /></a></h1>
 							<h2>Configuration Manual</h2>
-							<p><strong>version 2.8.33</strong></p>
+							<p><strong>version 2.8.33-29</strong></p>
 							<p>
 								2026/11/26<br>
 								
@@ -8682,6 +8682,11 @@ throughput, but may be required when dealing with low-footprint clients.
 </pre><a class="anchor" name="tune.ssl.keylog"></a><a class="anchor" name="3-tune.ssl.keylog"></a><a class="anchor" name="3.2-tune.ssl.keylog"></a><a class="anchor" name="tune.ssl.keylog (Global parameters)"></a><a class="anchor" name="tune.ssl.keylog (Performance tuning)"></a><div class="keyword"><b><a class="anchor" name="tune.ssl.keylog"></a><a href="#3.2-tune.ssl.keylog">tune.ssl.keylog</a></b> <span style="color: #800">{ on | off }</span></div><pre class="text">This option activates the logging of the TLS keys. It should be used with
 care as it will consume more memory per SSL session and could decrease
 performances. This is disabled by default.
+
+The SSLKEYLOGFILE environment variable is not supported by HAProxy. It
+causes filesystem access and degrades performance. In master-worker mode,
+it also leaks file descriptors on each reload. Use &quot;tune.ssl.keylog on&quot;
+and the sample fetches below instead.
 
 These sample fetches should be used to generate the SSLKEYLOGFILE that is
 required to decipher traffic with wireshark.
@@ -24390,10 +24395,19 @@ returns the ID of the first error detected during verification of the client
 certificate at depth &gt; 0, or 0 if no error was encountered during this
 verification process. Please refer to your SSL library's documentation to
 find the exhaustive list of error codes.
+
+Not usable on resumed sessions (TLS ticket or session ID): the verification
+only runs during a full handshake, so the fetch returns 0 (X509_V_OK) there,
+even if the original verification reported an error, ignored or not. Use
+&quot;<a href="#ssl_c_verify">ssl_c_verify</a>&quot; instead, which stays correct on resumed sessions.
 </pre><a class="anchor" name="ssl_c_ca_err_depth"></a><a class="anchor" name="7-ssl_c_ca_err_depth"></a><a class="anchor" name="7.3.4-ssl_c_ca_err_depth"></a><a class="anchor" name="ssl_c_ca_err_depth (Using ACLs and fetching samples)"></a><a class="anchor" name="ssl_c_ca_err_depth (Fetching samples at Layer 5)"></a><div class="keyword"><b><a class="anchor" name="ssl_c_ca_err_depth"></a><a href="#7.3.4-ssl_c_ca_err_depth">ssl_c_ca_err_depth</a></b> : integer</div><pre class="text">When the incoming connection was made over an SSL/TLS transport layer,
 returns the depth in the CA chain of the first error detected during the
 verification of the client certificate. If no error is encountered, 0 is
 returned.
+
+Not usable on resumed sessions (TLS ticket or session ID): the verification
+only runs during a full handshake, so the fetch returns 0 there. Use
+&quot;<a href="#ssl_c_verify">ssl_c_verify</a>&quot; instead, which stays correct on resumed sessions.
 </pre><a class="anchor" name="ssl_c_chain_der"></a><a class="anchor" name="7-ssl_c_chain_der"></a><a class="anchor" name="7.3.4-ssl_c_chain_der"></a><a class="anchor" name="ssl_c_chain_der (Using ACLs and fetching samples)"></a><a class="anchor" name="ssl_c_chain_der (Fetching samples at Layer 5)"></a><div class="keyword"><b><a class="anchor" name="ssl_c_chain_der"></a><a href="#7.3.4-ssl_c_chain_der">ssl_c_chain_der</a></b> : binary</div><pre class="text">Returns the DER formatted chain certificate presented by the client when the
 incoming connection was made over an SSL/TLS transport layer. When used for
 an ACL, the value(s) to match against can be passed in hexadecimal form. One
@@ -24407,6 +24421,11 @@ returns the ID of the first error detected during verification at depth 0, or
 0 if no error was encountered during this verification process. Please refer
 to your SSL library's documentation to find the exhaustive list of error
 codes.
+
+Not usable on resumed sessions (TLS ticket or session ID): the verification
+only runs during a full handshake, so the fetch returns 0 (X509_V_OK) there,
+even if the original verification reported an error, ignored or not. Use
+&quot;<a href="#ssl_c_verify">ssl_c_verify</a>&quot; instead, which stays correct on resumed sessions.
 </pre><a class="anchor" name="ssl_c_i_dn"></a><a class="anchor" name="7-ssl_c_i_dn"></a><a class="anchor" name="7.3.4-ssl_c_i_dn"></a><a class="anchor" name="ssl_c_i_dn (Using ACLs and fetching samples)"></a><a class="anchor" name="ssl_c_i_dn (Fetching samples at Layer 5)"></a><div class="keyword"><b><a class="anchor" name="ssl_c_i_dn"></a><a href="#7.3.4-ssl_c_i_dn">ssl_c_i_dn</a></b>(<span style="color: #008">[<span style="color: #080">&lt;entry&gt;</span><span style="color: #008">[,<span style="color: #080">&lt;occ&gt;</span><span style="color: #008">[,<span style="color: #080">&lt;format&gt;</span>]</span>]</span>]</span>) : string</div><pre class="text">When the incoming connection was made over an SSL/TLS transport layer,
 returns the full distinguished name of the issuer of the certificate
 presented by the client when no &lt;entry&gt; is specified, or the value of the
@@ -27718,10 +27737,10 @@ details. ACLs defined for a FastCGI application are private. They cannot be
 used by any other application or by any proxy. In the same way, ACLs defined
 in any other section are not usable by a FastCGI application. However,
 Pre-defined ACLs are available.
-</pre><a class="anchor" name="docroot"></a><a class="anchor" name="10-docroot"></a><a class="anchor" name="10.1.1-docroot"></a><a class="anchor" name="docroot (FastCGI applications)"></a><a class="anchor" name="docroot (Fcgi-app section)"></a><div class="keyword"><b><a class="anchor" name="docroot"></a><a href="#10.1.1-docroot">docroot</a></b> <span style="color: #080">&lt;path&gt;</span>
-   Define the document root on the remote host. <span style="color: #080">&lt;path&gt;</span> will be used to build
-   the default value of FastCGI parameters SCRIPT_FILENAME and
-   PATH_TRANSLATED. It is a mandatory setting.</div><a class="anchor" name="index"></a><a class="anchor" name="10-index"></a><a class="anchor" name="10.1.1-index"></a><a class="anchor" name="index (FastCGI applications)"></a><a class="anchor" name="index (Fcgi-app section)"></a><div class="keyword"><b><a class="anchor" name="index"></a><a href="#10.1.1-index">index</a></b> <span style="color: #080">&lt;script-name&gt;</span></div><pre class="text">Define the script name that will be appended after an URI that ends with a
+</pre><a class="anchor" name="docroot"></a><a class="anchor" name="10-docroot"></a><a class="anchor" name="10.1.1-docroot"></a><a class="anchor" name="docroot (FastCGI applications)"></a><a class="anchor" name="docroot (Fcgi-app section)"></a><div class="keyword"><b><a class="anchor" name="docroot"></a><a href="#10.1.1-docroot">docroot</a></b> <span style="color: #080">&lt;path&gt;</span></div><pre class="text">Define the document root on the remote host. &lt;path&gt; will be used to build
+the default value of FastCGI parameters SCRIPT_FILENAME and
+PATH_TRANSLATED. It is a mandatory setting.
+</pre><a class="anchor" name="index"></a><a class="anchor" name="10-index"></a><a class="anchor" name="10.1.1-index"></a><a class="anchor" name="index (FastCGI applications)"></a><a class="anchor" name="index (Fcgi-app section)"></a><div class="keyword"><b><a class="anchor" name="index"></a><a href="#10.1.1-index">index</a></b> <span style="color: #080">&lt;script-name&gt;</span></div><pre class="text">Define the script name that will be appended after an URI that ends with a
 slash (&quot;/&quot;) to set the default value of the FastCGI parameter SCRIPT_NAME. It
 is an optional setting.
 </pre><div class="separator">
@@ -28156,7 +28175,7 @@ QUIC which proposes stream transport based on socket of type &quot;datagram&quot
 						<br>
 						<hr>
 						<div class="text-right">
-							HAProxy 2.8.33 &ndash; Configuration Manual<br>
+							HAProxy 2.8.33-29 &ndash; Configuration Manual<br>
 							<small>, 2026/11/26</small>
 						</div>
 					</div>
