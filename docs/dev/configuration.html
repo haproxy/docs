@@ -2,7 +2,7 @@
 <html lang="en">
 	<head>
 		<meta charset="utf-8" />
-		<title>HAProxy version 3.6-dev0-107 - Configuration Manual</title>
+		<title>HAProxy version 3.6-dev0-121 - Configuration Manual</title>
 		<link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet" />
 		<link href="https://raw.githubusercontent.com/thomaspark/bootswatch/v3.3.7/cerulean/bootstrap.min.css" rel="stylesheet" />
 		<link href="../css/page.css?0.4.2-15" rel="stylesheet" />
@@ -4779,6 +4779,8 @@
 							
 							<a class="list-group-item" href="#tune.quic.be.cc.hystart">tune.quic.be.cc.hystart</a>
 							
+							<a class="list-group-item" href="#tune.quic.be.cc.initial-rtt">tune.quic.be.cc.initial-rtt</a>
+							
 							<a class="list-group-item" href="#tune.quic.be.cc.max-frame-loss">tune.quic.be.cc.max-frame-loss</a>
 							
 							<a class="list-group-item" href="#tune.quic.be.cc.max-win-size">tune.quic.be.cc.max-win-size</a>
@@ -4802,6 +4804,8 @@
 							<a class="list-group-item" href="#tune.quic.fe.cc.cubic-min-losses">tune.quic.fe.cc.cubic-min-losses</a>
 							
 							<a class="list-group-item" href="#tune.quic.fe.cc.hystart">tune.quic.fe.cc.hystart</a>
+							
+							<a class="list-group-item" href="#tune.quic.fe.cc.initial-rtt">tune.quic.fe.cc.initial-rtt</a>
 							
 							<a class="list-group-item" href="#tune.quic.fe.cc.max-frame-loss">tune.quic.fe.cc.max-frame-loss</a>
 							
@@ -5098,7 +5102,7 @@
 					You can use <strong>left</strong> and <strong>right</strong> arrow keys to navigate between chapters.<br>
 				</p>
 				<p class="text-right">
-					<small>Converted with <a href="https://github.com/cbonte/haproxy-dconv">haproxy-dconv</a> v<b>0.4.2-15</b> on <b>2026/12/03</b></small>
+					<small>Converted with <a href="https://github.com/cbonte/haproxy-dconv">haproxy-dconv</a> v<b>0.4.2-15</b> on <b>2026/12/09</b></small>
 				</p>
 			</div>
 			<!-- /.sidebar -->
@@ -5109,7 +5113,7 @@
 						<div class="text-center">
                             <h1><a href="http://www.haproxy.org/" title="HAProxy"><img src="../img/HAProxyCommunityEdition_60px.png?0.4.2-15" /></a></h1>
 							<h2>Configuration Manual</h2>
-							<p><strong>version 3.6-dev0-107</strong></p>
+							<p><strong>version 3.6-dev0-121</strong></p>
 							<p>
 								2026/12/02<br>
 								
@@ -8286,6 +8290,7 @@ The following keywords are supported in the &quot;global&quot; section :
    - <a href="#tune.pt.zero-copy-forwarding">tune.pt.zero-copy-forwarding</a>
    - <a href="#tune.quic.be.cc.cubic-min-losses">tune.quic.be.cc.cubic-min-losses</a>
    - <a href="#tune.quic.be.cc.hystart">tune.quic.be.cc.hystart</a>
+   - <a href="#tune.quic.be.cc.initial-rtt">tune.quic.be.cc.initial-rtt</a>
    - <a href="#tune.quic.be.cc.max-frame-loss">tune.quic.be.cc.max-frame-loss</a>
    - <a href="#tune.quic.be.cc.max-win-size">tune.quic.be.cc.max-win-size</a>
    - <a href="#tune.quic.be.cc.reorder-ratio">tune.quic.be.cc.reorder-ratio</a>
@@ -8298,6 +8303,7 @@ The following keywords are supported in the &quot;global&quot; section :
    - <a href="#tune.quic.be.tx.udp-gso">tune.quic.be.tx.udp-gso</a>
    - <a href="#tune.quic.fe.cc.cubic-min-losses">tune.quic.fe.cc.cubic-min-losses</a>
    - <a href="#tune.quic.fe.cc.hystart">tune.quic.fe.cc.hystart</a>
+   - <a href="#tune.quic.fe.cc.initial-rtt">tune.quic.fe.cc.initial-rtt</a>
    - <a href="#tune.quic.fe.cc.max-frame-loss">tune.quic.fe.cc.max-frame-loss</a>
    - <a href="#tune.quic.fe.cc.max-win-size">tune.quic.fe.cc.max-win-size</a>
    - <a href="#tune.quic.fe.cc.reorder-ratio">tune.quic.fe.cc.reorder-ratio</a>
@@ -11410,6 +11416,27 @@ the situation. The default and minimum value is 1. Always use 1.
 </pre><a class="anchor" name="tune.quic.be.cc.hystart"></a><a class="anchor" name="3-tune.quic.be.cc.hystart"></a><a class="anchor" name="3.2-tune.quic.be.cc.hystart"></a><a class="anchor" name="tune.quic.be.cc.hystart (Global section)"></a><a class="anchor" name="tune.quic.be.cc.hystart (Performance tuning)"></a><div class="keyword"><b><a class="anchor" name="tune.quic.be.cc.hystart"></a><a href="#3.2-tune.quic.be.cc.hystart">tune.quic.be.cc.hystart</a></b> <span style="color: #800">{ on | off }</span></div><a class="anchor" name="tune.quic.fe.cc.hystart"></a><a class="anchor" name="3-tune.quic.fe.cc.hystart"></a><a class="anchor" name="3.2-tune.quic.fe.cc.hystart"></a><a class="anchor" name="tune.quic.fe.cc.hystart (Global section)"></a><a class="anchor" name="tune.quic.fe.cc.hystart (Performance tuning)"></a><div class="keyword"><b><a class="anchor" name="tune.quic.fe.cc.hystart"></a><a href="#3.2-tune.quic.fe.cc.hystart">tune.quic.fe.cc.hystart</a></b> <span style="color: #800">{ on | off }</span></div><pre class="text">Enables ('on') or disabled ('off') the HyStart++ (RFC 9406) algorithm for
 QUIC connections used as a replacement for the slow start phase of congestion
 control algorithms which may cause high packet loss. It is disabled by default.
+</pre><a class="anchor" name="tune.quic.be.cc.initial-rtt"></a><a class="anchor" name="3-tune.quic.be.cc.initial-rtt"></a><a class="anchor" name="3.2-tune.quic.be.cc.initial-rtt"></a><a class="anchor" name="tune.quic.be.cc.initial-rtt (Global section)"></a><a class="anchor" name="tune.quic.be.cc.initial-rtt (Performance tuning)"></a><div class="keyword"><b><a class="anchor" name="tune.quic.be.cc.initial-rtt"></a><a href="#3.2-tune.quic.be.cc.initial-rtt">tune.quic.be.cc.initial-rtt</a></b> <span style="color: #080">&lt;timeout&gt;</span></div><a class="anchor" name="tune.quic.fe.cc.initial-rtt"></a><a class="anchor" name="3-tune.quic.fe.cc.initial-rtt"></a><a class="anchor" name="3.2-tune.quic.fe.cc.initial-rtt"></a><a class="anchor" name="tune.quic.fe.cc.initial-rtt (Global section)"></a><a class="anchor" name="tune.quic.fe.cc.initial-rtt (Performance tuning)"></a><div class="keyword"><b><a class="anchor" name="tune.quic.fe.cc.initial-rtt"></a><a href="#3.2-tune.quic.fe.cc.initial-rtt">tune.quic.fe.cc.initial-rtt</a></b> <span style="color: #080">&lt;timeout&gt;</span></div><pre class="text">Sets the initial RTT of QUIC connections either on frontend or backend side.
+This is the round-trip time assumed for the network path until a first RTT
+sample is available. It follows the HAProxy time format and is expressed in
+milliseconds. It must be between 1ms and 24h.
+
+The first probe timeout (PTO) is derived from this value and is roughly three
+times as long. It determines when the first packets of a connection are
+retransmitted if the peer does not answer. The default value is the one
+recommended by RFC 9002 and suits most deployments. A larger value prevents
+spurious retransmissions during the handshake on paths known to have an RTT
+of one second or more, such as deep space paths. A smaller value speeds up
+the recovery of packets lost during the handshake on paths known to have a
+short delay. A value smaller than the real RTT causes spurious
+retransmissions, which on frontend side consume the anti-amplification
+credit.
+
+This setting only changes the estimate used before the first RTT sample. The
+handshake must still complete within &quot;<a href="#timeout%20client-hs">timeout client-hs</a>&quot; on frontend side and
+&quot;<span class="dropdown"><a class="dropdown-toggle" data-toggle="dropdown" href="#">timeout connect<span class="caret"></span></a><ul class="dropdown-menu"><li class="dropdown-header">This keyword is available in sections :</li><li><a href="#timeout%20connect%20%28Rings%29">Rings</a></li><li><a href="#timeout%20connect%20%28Alphabetically%20sorted%20keywords%20reference%29">Alphabetically sorted keywords reference</a></li></ul></span>&quot; on backend side.
+
+The default value is 333ms.
 </pre><a class="anchor" name="tune.quic.be.cc.max-frame-loss"></a><a class="anchor" name="3-tune.quic.be.cc.max-frame-loss"></a><a class="anchor" name="3.2-tune.quic.be.cc.max-frame-loss"></a><a class="anchor" name="tune.quic.be.cc.max-frame-loss (Global section)"></a><a class="anchor" name="tune.quic.be.cc.max-frame-loss (Performance tuning)"></a><div class="keyword"><b><a class="anchor" name="tune.quic.be.cc.max-frame-loss"></a><a href="#3.2-tune.quic.be.cc.max-frame-loss">tune.quic.be.cc.max-frame-loss</a></b> <span style="color: #080">&lt;number&gt;</span></div><a class="anchor" name="tune.quic.fe.cc.max-frame-loss"></a><a class="anchor" name="3-tune.quic.fe.cc.max-frame-loss"></a><a class="anchor" name="3.2-tune.quic.fe.cc.max-frame-loss"></a><a class="anchor" name="tune.quic.fe.cc.max-frame-loss (Global section)"></a><a class="anchor" name="tune.quic.fe.cc.max-frame-loss (Performance tuning)"></a><div class="keyword"><b><a class="anchor" name="tune.quic.fe.cc.max-frame-loss"></a><a href="#3.2-tune.quic.fe.cc.max-frame-loss">tune.quic.fe.cc.max-frame-loss</a></b> <span style="color: #080">&lt;number&gt;</span></div><pre class="text">Sets the limit for which a single QUIC frame can be marked as lost. If
 exceeded, the connection is considered as failing and is closed immediately.
 
@@ -38437,7 +38464,7 @@ Supported http-hardening checks and descriptions:
 						<br>
 						<hr>
 						<div class="text-right">
-							HAProxy 3.6-dev0-107 &ndash; Configuration Manual<br>
+							HAProxy 3.6-dev0-121 &ndash; Configuration Manual<br>
 							<small>, 2026/12/02</small>
 						</div>
 					</div>
