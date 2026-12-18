@@ -2,7 +2,7 @@
 <html lang="en">
 	<head>
 		<meta charset="utf-8" />
-		<title>HAProxy version 3.5.0-93 - Configuration Manual</title>
+		<title>HAProxy version 3.5.1 - Configuration Manual</title>
 		<link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet" />
 		<link href="https://raw.githubusercontent.com/thomaspark/bootswatch/v3.3.7/cerulean/bootstrap.min.css" rel="stylesheet" />
 		<link href="../css/page.css?0.4.2-15" rel="stylesheet" />
@@ -5098,7 +5098,7 @@
 					You can use <strong>left</strong> and <strong>right</strong> arrow keys to navigate between chapters.<br>
 				</p>
 				<p class="text-right">
-					<small>Converted with <a href="https://github.com/cbonte/haproxy-dconv">haproxy-dconv</a> v<b>0.4.2-15</b> on <b>2026/12/04</b></small>
+					<small>Converted with <a href="https://github.com/cbonte/haproxy-dconv">haproxy-dconv</a> v<b>0.4.2-15</b> on <b>2026/12/17</b></small>
 				</p>
 			</div>
 			<!-- /.sidebar -->
@@ -5109,9 +5109,9 @@
 						<div class="text-center">
                             <h1><a href="http://www.haproxy.org/" title="HAProxy"><img src="../img/HAProxyCommunityEdition_60px.png?0.4.2-15" /></a></h1>
 							<h2>Configuration Manual</h2>
-							<p><strong>version 3.5.0-93</strong></p>
+							<p><strong>version 3.5.1</strong></p>
 							<p>
-								2026/12/02<br>
+								2026/12/17<br>
 								
 							</p>
 						</div>
@@ -23666,8 +23666,9 @@ on this bind line. The profile is looked up by name among those declared in
 &quot;<span class="dropdown"><a class="dropdown-toggle" data-toggle="dropdown" href="#">http-hardening<span class="caret"></span></a><ul class="dropdown-menu"><li class="dropdown-header">This keyword is available in sections :</li><li><a href="#http-hardening%20%28HTTP%20hardening%29">HTTP hardening</a></li><li><a href="#http-hardening%20%28Bind%20options%29">Bind options</a></li><li><a href="#http-hardening%20%28Server%20and%20default-server%20options%29">Server and default-server options</a></li></ul></span>&quot; sections (see <a href="#12.10">section 12.10</a>), which must be declared before
 the bind line. The reserved name &quot;auto&quot; is also accepted to explcitly mean
 &quot;no http-hardening profile&quot;. When no profile is set, if the source of the
-incoming connection comes from a non-local IPv4/v6 address, the &quot;untrusted&quot;
-profile will be used, otherwise the &quot;trusted&quot; profile is used by default.
+incoming session (after PROXY protocol / CIP processing) comes from a non-
+local IPv4/v6 address, the &quot;untrusted&quot; profile will be used, otherwise the
+&quot;trusted&quot; profile is used by default.
 </pre><a class="anchor" name="id"></a><a class="anchor" name="5-id"></a><a class="anchor" name="5.1-id"></a><a class="anchor" name="id (Bind and server options)"></a><a class="anchor" name="id (Bind options)"></a><div class="keyword"><b><a class="anchor" name="id"></a><a href="#5.1-id">id</a></b> <span style="color: #080">&lt;id&gt;</span></div><pre class="text">Fixes the socket ID. By default, socket IDs are automatically assigned, but
 sometimes it is more convenient to fix them to ease monitoring. This value
 must be strictly positive and unique within the listener/frontend. This
@@ -23675,9 +23676,10 @@ option can only be used when defining only a single socket.
 </pre><a class="anchor" name="idle-ping"></a><a class="anchor" name="5-idle-ping"></a><a class="anchor" name="5.1-idle-ping"></a><a class="anchor" name="idle-ping (Bind and server options)"></a><a class="anchor" name="idle-ping (Bind options)"></a><div class="keyword"><b><a class="anchor" name="idle-ping"></a><a href="#5.1-idle-ping">idle-ping</a></b> <span style="color: #080">&lt;delay&gt;</span></div><pre class="text">May be used in the following contexts: tcp, http, log
 
 Define an interval for periodic liveliness on idle frontend connections. If
-the peer is unable to respond before the next scheduled test, the connection
-is closed. Else, the client timeout is refreshed and the connection is kept.
-Note that http-request/http-keep-alive timers run in parallel and are not
+the peer is unable to respond before the next scheduled test, or if the ping
+cannot be emitted during a whole interval, the connection is closed.
+Otherwise, the client timeout is refreshed and the connection is kept. Note
+that http-request/http-keep-alive timers run in parallel and are not
 refreshed by idle-ping.
 
 This feature relies on specific underlying protocol support. For now, only H2
@@ -24755,10 +24757,11 @@ only use values comprised between 1 and this value to avoid overlap.
 </pre><a class="anchor" name="idle-ping"></a><a class="anchor" name="5-idle-ping"></a><a class="anchor" name="5.2-idle-ping"></a><a class="anchor" name="idle-ping (Bind and server options)"></a><a class="anchor" name="idle-ping (Server and default-server options)"></a><div class="keyword"><b><a class="anchor" name="idle-ping"></a><a href="#5.2-idle-ping">idle-ping</a></b> <span style="color: #080">&lt;delay&gt;</span></div><pre class="text">May be used in the following contexts: tcp, http, log
 
 Define an interval for periodic liveliness on idle backend connections. If
-the peer is unable to respond before the next scheduled test, the connection
-is closed. This keyword refers to the backend side, so it is useful to check
-that idle connections are still usable. Note that this won't prevent the
-connection from being destroyed on idle pool purge.
+the peer is unable to respond before the next scheduled test, or if the ping
+cannot be emitted during a whole interval, the connection is closed. This
+keyword refers to the backend side, so it is useful to check that idle
+connections are still usable. Note that this won't prevent the connection
+from being destroyed on idle pool purge.
 
 This feature relies on specific underlying protocol support. For now, only H2
 mux implements it. Idle-ping is simply ignored by other protocols.
@@ -38060,6 +38063,45 @@ certain sections, see below), or explicit (inherited from another existing
 section). Since the same profile may be used on either side, controls are
 expressed relative to the traffic received or sent by that side, and never in
 terms of requests or responses.
+
+In frontends, &quot;<span class="dropdown"><a class="dropdown-toggle" data-toggle="dropdown" href="#">bind<span class="caret"></span></a><ul class="dropdown-menu"><li class="dropdown-header">This keyword is available in sections :</li><li><a href="#bind%20%28Peers%20declaration%29">Peers declaration</a></li><li><a href="#bind%20%28Log%20forwarding%29">Log forwarding</a></li><li><a href="#bind%20%28Alphabetically%20sorted%20keywords%20reference%29">Alphabetically sorted keywords reference</a></li></ul></span>&quot; lines having no explicit &quot;<span class="dropdown"><a class="dropdown-toggle" data-toggle="dropdown" href="#">http-hardening<span class="caret"></span></a><ul class="dropdown-menu"><li class="dropdown-header">This keyword is available in sections :</li><li><a href="#http-hardening%20%28HTTP%20hardening%29">HTTP hardening</a></li><li><a href="#http-hardening%20%28Bind%20options%29">Bind options</a></li><li><a href="#http-hardening%20%28Server%20and%20default-server%20options%29">Server and default-server options</a></li></ul></span>&quot; definition will
+automatically choose one depending on the source of the connection after any
+PROXY protocol or CIP processing is done, so as to consider the advertised
+original address and not just the address of the incoming proxy if any. In this
+case, connections from internal addresses will be assigned a &quot;trusted&quot; profile
+while connections from external addresses will be assigned an &quot;untrusted&quot;
+profile. The distinction between address ranges is the following:
+
+ +--------+---------------------------------------+-----------+
+ | family | address range                         | profile   |
+ +--------+---------------------------------------+-----------+
+ | unix   | any address                           | trusted   |
+ | abns   | any address                           | trusted   |
+ | IPv4   | 0.0.0.0/8      (RFC1122 &quot;this&quot;)       | trusted   |
+ | IPv4   | 10.0.0.0/8     (RFC1918 private)      | trusted   |
+ | IPv4   | 127.0.0.0/8    (RFC1122 loopback)     | trusted   |
+ | IPv4   | 169.254.0.0/16 (RFC3927 link-local)   | trusted   |
+ | IPv4   | 172.16.0.0/12  (RFC1918 private)      | trusted   |
+ | IPv4   | 192.168.0.0/16 (RFC1918 private)      | trusted   |
+ | IPv4   | other                                 | untrusted |
+ | IPv6   | fc00::/7       (RFC4193 unique local) | trusted   |
+ | IPv6   | fe80::/10      (RFC4291 link-local)   | trusted   |
+ | IPv6   | fec0::/10      (RFC3879 site-local)   | trusted   |
+ | IPv6   | other                                 | untrusted |
+ +------------------------------------------------+-----------+
+
+The rationale here is to say that when a source IP address cannot come from the
+internet, it is considered as trusted, otherwise untrusted. Note that this can
+have consequences on the automatic classification of partner addresses reaching
+a local HAProxy node over a VPN. In addition it's worth noting that some well
+known address ranges are purposely classified as untrusted because they are not
+normally used to deploy local production systems and are at best used for
+testing:
+  - 192.0.2.0/24 (RFC5737 documentation)
+  - 198.18.0.0/15 (RFC2544 test)
+  - 198.51.100.0/24 (RFC5737 documentation)
+  - 203.0.113.0/24 (RFC5737 documentation)
+  - 2001:db8::/32 (RFC3849 documentation).
 </pre><a class="anchor" name="http-hardening"></a><a class="anchor" name="12-http-hardening"></a><a class="anchor" name="12.10-http-hardening"></a><a class="anchor" name="http-hardening (Other sections)"></a><a class="anchor" name="http-hardening (HTTP hardening)"></a><div class="keyword"><b><a class="anchor" name="http-hardening"></a><a href="#12.10-http-hardening">http-hardening</a></b> <span style="color: #080">&lt;name&gt;</span> <span style="color: #008">[from <span style="color: #080">&lt;source&gt;</span>]</span></div><pre class="text">  Declares a new hardening profile &lt;name&gt;. A profile can only be declared once.
   The name &quot;auto&quot; is reserved and may neither be defined nor referenced as a
   source in &quot;<a href="#from">from</a>&quot;. When &quot;<a href="#from">from</a>&quot; is used, the profile starts with the settings
@@ -38437,8 +38479,8 @@ Supported http-hardening checks and descriptions:
 						<br>
 						<hr>
 						<div class="text-right">
-							HAProxy 3.5.0-93 &ndash; Configuration Manual<br>
-							<small>, 2026/12/02</small>
+							HAProxy 3.5.1 &ndash; Configuration Manual<br>
+							<small>, 2026/12/17</small>
 						</div>
 					</div>
 					<!-- /.col-lg-12 -->
