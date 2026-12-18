@@ -2,7 +2,7 @@
 <html lang="en">
 	<head>
 		<meta charset="utf-8" />
-		<title>HAProxy version 3.3.19-96 - Configuration Manual</title>
+		<title>HAProxy version 3.3.20 - Configuration Manual</title>
 		<link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet" />
 		<link href="https://raw.githubusercontent.com/thomaspark/bootswatch/v3.3.7/cerulean/bootstrap.min.css" rel="stylesheet" />
 		<link href="../css/page.css?0.4.2-15" rel="stylesheet" />
@@ -4731,7 +4731,7 @@
 					You can use <strong>left</strong> and <strong>right</strong> arrow keys to navigate between chapters.<br>
 				</p>
 				<p class="text-right">
-					<small>Converted with <a href="https://github.com/cbonte/haproxy-dconv">haproxy-dconv</a> v<b>0.4.2-15</b> on <b>2026/12/08</b></small>
+					<small>Converted with <a href="https://github.com/cbonte/haproxy-dconv">haproxy-dconv</a> v<b>0.4.2-15</b> on <b>2026/12/17</b></small>
 				</p>
 			</div>
 			<!-- /.sidebar -->
@@ -4742,9 +4742,9 @@
 						<div class="text-center">
                             <h1><a href="http://www.haproxy.org/" title="HAProxy"><img src="../img/HAProxyCommunityEdition_60px.png?0.4.2-15" /></a></h1>
 							<h2>Configuration Manual</h2>
-							<p><strong>version 3.3.19-96</strong></p>
+							<p><strong>version 3.3.20</strong></p>
 							<p>
-								2026/11/26<br>
+								2026/12/17<br>
 								
 							</p>
 						</div>
@@ -21797,9 +21797,10 @@ option can only be used when defining only a single socket.
 </pre><a class="anchor" name="idle-ping"></a><a class="anchor" name="5-idle-ping"></a><a class="anchor" name="5.1-idle-ping"></a><a class="anchor" name="idle-ping (Bind and server options)"></a><a class="anchor" name="idle-ping (Bind options)"></a><div class="keyword"><b><a class="anchor" name="idle-ping"></a><a href="#5.1-idle-ping">idle-ping</a></b> <span style="color: #080">&lt;delay&gt;</span></div><pre class="text">May be used in the following contexts: tcp, http, log
 
 Define an interval for periodic liveliness on idle frontend connections. If
-the peer is unable to respond before the next scheduled test, the connection
-is closed. Else, the client timeout is refreshed and the connection is kept.
-Note that http-request/http-keep-alive timers run in parallel and are not
+the peer is unable to respond before the next scheduled test, or if the ping
+cannot be emitted during a whole interval, the connection is closed.
+Otherwise, the client timeout is refreshed and the connection is kept. Note
+that http-request/http-keep-alive timers run in parallel and are not
 refreshed by idle-ping.
 
 This feature relies on specific underlying protocol support. For now, only H2
@@ -22786,10 +22787,11 @@ only use values comprised between 1 and this value to avoid overlap.
 </pre><a class="anchor" name="idle-ping"></a><a class="anchor" name="5-idle-ping"></a><a class="anchor" name="5.2-idle-ping"></a><a class="anchor" name="idle-ping (Bind and server options)"></a><a class="anchor" name="idle-ping (Server and default-server options)"></a><div class="keyword"><b><a class="anchor" name="idle-ping"></a><a href="#5.2-idle-ping">idle-ping</a></b> <span style="color: #080">&lt;delay&gt;</span></div><pre class="text">May be used in the following contexts: tcp, http, log
 
 Define an interval for periodic liveliness on idle backend connections. If
-the peer is unable to respond before the next scheduled test, the connection
-is closed. This keyword refers to the backend side, so it is useful to check
-that idle connections are still usable. Note that this won't prevent the
-connection from being destroyed on idle pool purge.
+the peer is unable to respond before the next scheduled test, or if the ping
+cannot be emitted during a whole interval, the connection is closed. This
+keyword refers to the backend side, so it is useful to check that idle
+connections are still usable. Note that this won't prevent the connection
+from being destroyed on idle pool purge.
 
 This feature relies on specific underlying protocol support. For now, only H2
 mux implements it. Idle-ping is simply ignored by other protocols.
@@ -34396,8 +34398,8 @@ acme LE2
 						<br>
 						<hr>
 						<div class="text-right">
-							HAProxy 3.3.19-96 &ndash; Configuration Manual<br>
-							<small>, 2026/11/26</small>
+							HAProxy 3.3.20 &ndash; Configuration Manual<br>
+							<small>, 2026/12/17</small>
 						</div>
 					</div>
 					<!-- /.col-lg-12 -->
