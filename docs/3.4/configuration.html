@@ -2,7 +2,7 @@
 <html lang="en">
 	<head>
 		<meta charset="utf-8" />
-		<title>HAProxy version 3.4.10-1 - Configuration Manual</title>
+		<title>HAProxy version 3.4.10-35 - Configuration Manual</title>
 		<link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet" />
 		<link href="https://raw.githubusercontent.com/thomaspark/bootswatch/v3.3.7/cerulean/bootstrap.min.css" rel="stylesheet" />
 		<link href="../css/page.css?0.4.2-15" rel="stylesheet" />
@@ -4946,7 +4946,7 @@
 					You can use <strong>left</strong> and <strong>right</strong> arrow keys to navigate between chapters.<br>
 				</p>
 				<p class="text-right">
-					<small>Converted with <a href="https://github.com/cbonte/haproxy-dconv">haproxy-dconv</a> v<b>0.4.2-15</b> on <b>2026/12/17</b></small>
+					<small>Converted with <a href="https://github.com/cbonte/haproxy-dconv">haproxy-dconv</a> v<b>0.4.2-15</b> on <b>2026/12/22</b></small>
 				</p>
 			</div>
 			<!-- /.sidebar -->
@@ -4957,7 +4957,7 @@
 						<div class="text-center">
                             <h1><a href="http://www.haproxy.org/" title="HAProxy"><img src="../img/HAProxyCommunityEdition_60px.png?0.4.2-15" /></a></h1>
 							<h2>Configuration Manual</h2>
-							<p><strong>version 3.4.10-1</strong></p>
+							<p><strong>version 3.4.10-35</strong></p>
 							<p>
 								2026/12/17<br>
 								
@@ -31389,18 +31389,7 @@ name is case-sensitive. Empty cookies are valid, so an empty cookie may very
 well return an empty value if it is present. Use the &quot;found&quot; match to detect
 presence. Use the res.cook() variant for response cookies sent by the server.
 
-ACL derivatives :
-  req.cook([&lt;name&gt;])     : exact string match
-  req.cook_beg([&lt;name&gt;]) : prefix match
-  req.cook_dir([&lt;name&gt;]) : subdir match
-  req.cook_dom([&lt;name&gt;]) : domain match
-  req.cook_end([&lt;name&gt;]) : suffix match
-  req.cook_len([&lt;name&gt;]) : length match
-  req.cook_reg([&lt;name&gt;]) : regex match
-  req.cook_sub([&lt;name&gt;]) : substring match
-
-Note: ACL derivatives must not be used followed by a converter or in ACLs
-      with a &quot;-m&quot; pattern matching method.
+ACL derivatives are not supported, instead use &quot;-m&quot; pattern matching method.
 </pre><a class="anchor" name="req.cook_cnt"></a><a class="anchor" name="7-req.cook_cnt"></a><a class="anchor" name="7.3.6-req.cook_cnt"></a><a class="anchor" name="req.cook_cnt (Using ACLs and fetching samples)"></a><a class="anchor" name="req.cook_cnt (Fetching HTTP samples (Layer 7))"></a><div class="keyword"><b><a class="anchor" name="req.cook_cnt"></a><a href="#7.3.6-req.cook_cnt">req.cook_cnt</a></b>(<span style="color: #008">[<span style="color: #080">&lt;name&gt;</span>]</span>) : integer</div><a class="anchor" name="cook_cnt"></a><a class="anchor" name="7-cook_cnt"></a><a class="anchor" name="7.3.6-cook_cnt"></a><a class="anchor" name="cook_cnt (Using ACLs and fetching samples)"></a><a class="anchor" name="cook_cnt (Fetching HTTP samples (Layer 7))"></a><div class="keyword"><b><a class="anchor" name="cook_cnt"></a><a href="#7.3.6-cook_cnt">cook_cnt</a></b>(<span style="color: #008">[<span style="color: #080">&lt;name&gt;</span>]</span>) : integer <span class="label label-warning">(deprecated)</span></div><pre class="text">Returns an integer value representing the number of occurrences of the cookie
 &lt;name&gt; in the request, or all cookies if &lt;name&gt; is not specified.
 </pre><a class="anchor" name="req.cook_names"></a><a class="anchor" name="7-req.cook_names"></a><a class="anchor" name="7.3.6-req.cook_names"></a><a class="anchor" name="req.cook_names (Using ACLs and fetching samples)"></a><a class="anchor" name="req.cook_names (Fetching HTTP samples (Layer 7))"></a><div class="keyword"><b><a class="anchor" name="req.cook_names"></a><a href="#7.3.6-req.cook_names">req.cook_names</a></b>(<span style="color: #008">[<span style="color: #080">&lt;delim&gt;</span>]</span>) : string</div><pre class="text">This builds a string made from the concatenation of all cookie names as they
@@ -31579,7 +31568,7 @@ specified, the first cookie value is returned.
 It may be used in tcp-check based expect rules.
 
 ACL derivatives :
-  res.scook([&lt;name&gt;] : exact string match
+  res.cook([&lt;name&gt;] : exact string match
 </pre><a class="anchor" name="res.cook_cnt"></a><a class="anchor" name="7-res.cook_cnt"></a><a class="anchor" name="7.3.6-res.cook_cnt"></a><a class="anchor" name="res.cook_cnt (Using ACLs and fetching samples)"></a><a class="anchor" name="res.cook_cnt (Fetching HTTP samples (Layer 7))"></a><div class="keyword"><b><a class="anchor" name="res.cook_cnt"></a><a href="#7.3.6-res.cook_cnt">res.cook_cnt</a></b>(<span style="color: #008">[<span style="color: #080">&lt;name&gt;</span>]</span>) : integer</div><a class="anchor" name="scook_cnt"></a><a class="anchor" name="7-scook_cnt"></a><a class="anchor" name="7.3.6-scook_cnt"></a><a class="anchor" name="scook_cnt (Using ACLs and fetching samples)"></a><a class="anchor" name="scook_cnt (Fetching HTTP samples (Layer 7))"></a><div class="keyword"><b><a class="anchor" name="scook_cnt"></a><a href="#7.3.6-scook_cnt">scook_cnt</a></b>(<span style="color: #008">[<span style="color: #080">&lt;name&gt;</span>]</span>) : integer <span class="label label-warning">(deprecated)</span></div><pre class="text">Returns an integer value representing the number of occurrences of the cookie
 &lt;name&gt; in the response, or all cookies if &lt;name&gt; is not specified. This is
 mostly useful when combined with ACLs to detect suspicious responses.
@@ -31621,18 +31610,7 @@ this is not desired res.fhdr() should be used.
 
 It may be used in tcp-check based expect rules.
 
-ACL derivatives :
-  res.hdr([&lt;name&gt;[,&lt;occ&gt;]])     : exact string match
-  res.hdr_beg([&lt;name&gt;[,&lt;occ&gt;]]) : prefix match
-  res.hdr_dir([&lt;name&gt;[,&lt;occ&gt;]]) : subdir match
-  res.hdr_dom([&lt;name&gt;[,&lt;occ&gt;]]) : domain match
-  res.hdr_end([&lt;name&gt;[,&lt;occ&gt;]]) : suffix match
-  res.hdr_len([&lt;name&gt;[,&lt;occ&gt;]]) : length match
-  res.hdr_reg([&lt;name&gt;[,&lt;occ&gt;]]) : regex match
-  res.hdr_sub([&lt;name&gt;[,&lt;occ&gt;]]) : substring match
-
-Note: ACL derivatives must not be used followed by a converter or in ACLs
-      with a &quot;-m&quot; pattern matching method.
+ACL derivatives are not supported, instead use &quot;-m&quot; pattern matching method.
 </pre><a class="anchor" name="res.hdr_cnt"></a><a class="anchor" name="7-res.hdr_cnt"></a><a class="anchor" name="7.3.6-res.hdr_cnt"></a><a class="anchor" name="res.hdr_cnt (Using ACLs and fetching samples)"></a><a class="anchor" name="res.hdr_cnt (Fetching HTTP samples (Layer 7))"></a><div class="keyword"><b><a class="anchor" name="res.hdr_cnt"></a><a href="#7.3.6-res.hdr_cnt">res.hdr_cnt</a></b>(<span style="color: #008">[<span style="color: #080">&lt;name&gt;</span>]</span>) : integer</div><a class="anchor" name="shdr_cnt"></a><a class="anchor" name="7-shdr_cnt"></a><a class="anchor" name="7.3.6-shdr_cnt"></a><a class="anchor" name="shdr_cnt (Using ACLs and fetching samples)"></a><a class="anchor" name="shdr_cnt (Fetching HTTP samples (Layer 7))"></a><div class="keyword"><b><a class="anchor" name="shdr_cnt"></a><a href="#7.3.6-shdr_cnt">shdr_cnt</a></b>(<span style="color: #008">[<span style="color: #080">&lt;name&gt;</span>]</span>) : integer <span class="label label-warning">(deprecated)</span></div><pre class="text">This fetch works like the req.hdr_cnt() fetch with the difference that it
 acts on the headers within an HTTP response.
 
@@ -36166,7 +36144,7 @@ documentation for details.
 						<br>
 						<hr>
 						<div class="text-right">
-							HAProxy 3.4.10-1 &ndash; Configuration Manual<br>
+							HAProxy 3.4.10-35 &ndash; Configuration Manual<br>
 							<small>, 2026/12/17</small>
 						</div>
 					</div>
